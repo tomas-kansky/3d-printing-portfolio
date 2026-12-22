@@ -1,0 +1,33 @@
+# Sliced toolpaths & machine-specific output (KEEP regular project *.3mf tracked!)
+*.gcode
+*.gcode.3mf
+*.bbl
+
+# CAD & slicer backups / temporary files
+*.bak
+*~
+*.fcbak
+*.FCStd1
+*.stl.tmp
+crash_backup/
+
+# Python & Code-CAD environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# IDE & OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Logs & scratch directories
+*.log
+scratch/
+temp/
