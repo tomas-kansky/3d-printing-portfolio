@@ -42,7 +42,7 @@ Každý model má identickou strukturu (zakládej přes `scripts/new-model.ps1`)
 ```text
 models/<category>/<model-slug>/
 ├── README.md        # Karta modelu: účel, rozměry, profil tisku pro X2D, stav
-├── src/             # Zdrojové soubory (.scad, .py, externí CAD)
+├── src/             # Zdrojové soubory (.py pro Build123d, externí CAD)
 ├── exports/         # Finální soubory k tisku (.stl, .step, projektový .3mf)
 └── assets/          # Náhledový render (preview.png) a fotografie výtisku
 ```

@@ -55,7 +55,7 @@ PLA a PETG se spolu chemicky **nepojí**. Díky dvěma odděleným tryskám na X
 
 ## 4. Kalibrované hodnoty z praxe (průběžně doplňovat)
 
-Sem zapisuj reálně změřené hodnoty z testovacích výtisků ve složce [`models/calibration/`](../models/calibration/README.md). Při změně hodnot aktualizuj také `shared/openscad/x2d_constants.scad`.
+Sem zapisuj reálně změřené hodnoty z testovacích výtisků ve složce [`models/calibration/`](../models/calibration/README.md). Při změně hodnot aktualizuj také `shared/python/x2d_constants.py`.
 
 | Parametr | Výchozí hodnota | Ověřeno (datum / filament) | Poznámka |
 | :--- | :--- | :--- | :--- |

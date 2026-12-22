@@ -12,6 +12,7 @@ Stručný popis účelu modelu, co řeší a kde se používá.
 | :--- | :--- |
 | **Kategorie** | `{{CATEGORY}}` |
 | **Stav** | `📝 Draft` |
+| **CAD** | Build123d (`.step` + `.stl`) |
 | **Tiskárna** | Bambu Lab X2D (Textured PEI) |
 | **Režim trysek** | Single (levá hlavní) / Dual-nozzle (levá + pravá) |
 | **Materiál** | PLA / PETG |
@@ -24,8 +25,8 @@ Stručný popis účelu modelu, co řeší a kde se používá.
 
 ## Soubory
 
-- **Zdrojový kód:** [`./src/{{SLUG}}.scad`](./src/{{SLUG}}.scad)
-- **Exporty k tisku:** [`./exports/`](./exports/)
+- **Zdrojový kód:** [`./src/{{SLUG}}.py`](./src/{{SLUG}}.py)
+- **Exporty k tisku:** [`./exports/`](./exports/) (primárně `.step` pro Bambu Studio + `.stl` pro 3D náhled na GitHubu)
 - **Náhled a fotky:** [`./assets/`](./assets/)
 
 ---

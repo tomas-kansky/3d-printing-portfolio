@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Scaffolds a new 3D model directory from templates/model-template/.
+    Scaffolds a new Build123d 3D model directory from templates/model-template/.
 .PARAMETER Category
     One of the 7 domain categories under models/.
 .PARAMETER Slug
@@ -56,7 +56,6 @@ New-Item -ItemType Directory -Path (Join-Path $targetDir "src") -Force | Out-Nul
 New-Item -ItemType Directory -Path (Join-Path $targetDir "exports") -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $targetDir "assets") -Force | Out-Null
 
-# Keep .gitkeep placeholders in empty folders
 [System.IO.File]::WriteAllText((Join-Path $targetDir "exports\.gitkeep"), "", $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $targetDir "assets\.gitkeep"), "", $utf8NoBom)
 
@@ -66,52 +65,69 @@ $readmeContent = [System.IO.File]::ReadAllText($readmeTplPath, $utf8NoBom)
 $readmeContent = $readmeContent.Replace("{{TITLE}}", $Title).Replace("{{CATEGORY}}", $Category).Replace("{{SLUG}}", $Slug)
 [System.IO.File]::WriteAllText((Join-Path $targetDir "README.md"), $readmeContent, $utf8NoBom)
 
-# Generate starter .scad wired to shared Bambu Lab X2D libraries (UTF-8 without BOM)
-$scadContent = @"
-// $Title
-// Category: $Category
-// Compatible with OpenSCAD 2021.01 (UTF-8 without BOM)
+# Generate starter Build123d Python script wired to shared/python/
+$pyContent = @"
+"""$Title (category: $Category) - Build123d / OpenCASCADE."""
 
-include <../../../../shared/openscad/x2d_constants.scad>;
-use <../../../../shared/openscad/primitives.scad>;
+from pathlib import Path
+import sys
 
-/* [Dimensions] */
-part_width  = 60;          // [mm]
-part_depth  = 40;          // [mm]
-part_height = 20;          // [mm]
-wall_thick  = WALL_STRUCTURAL; // [mm]
-floor_thick = 1.2;         // [mm] (multiple of LAYER_H = 0.20)
-corner_r    = 3.0;         // [mm]
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_SHARED_PY = _REPO_ROOT / "shared" / "python"
+if _SHARED_PY.exists() and str(_SHARED_PY) not in sys.path:
+    sys.path.insert(0, str(_SHARED_PY))
 
-/* [Resolution] */
-`$fn = `$preview ? 48 : 128;
+from build123d import export_step, export_stl
+from x2d_constants import BED_CHAMFER, WALL_STRUCTURAL
+from primitives import rounded_tray, validate_x2d_bounds
 
-// Optional: uncomment to visualize Bambu Lab X2D build volume in preview
-// x2d_build_volume_preview(dual = false);
+# --- Parameters (mm) ---
+PART_WIDTH = 60.0
+PART_DEPTH = 40.0
+PART_HEIGHT = 20.0
+WALL_THICK = WALL_STRUCTURAL
+FLOOR_THICK = 1.2  # Multiple of LAYER_H = 0.20
+CORNER_R = 4.0
+CHAMFER_BOTTOM = BED_CHAMFER
+DUAL_NOZZLE = False
 
-module model_body() {
-    hollow_rounded_box(
-        size = [part_width, part_depth, part_height],
-        wall = wall_thick,
-        floor_h = floor_thick,
-        r = corner_r,
-        center_xy = true
-    );
-}
 
-model_body();
+def build_model():
+    """Construct and validate the parametric part."""
+    model = rounded_tray(
+        width=PART_WIDTH,
+        depth=PART_DEPTH,
+        height=PART_HEIGHT,
+        wall=WALL_THICK,
+        floor_h=FLOOR_THICK,
+        corner_r=CORNER_R,
+        bed_chamfer=CHAMFER_BOTTOM,
+    )
+    validate_x2d_bounds(model, dual=DUAL_NOZZLE)
+    return model
+
+
+part = build_model()
+
+if __name__ == "__main__":
+    exports_dir = Path(__file__).resolve().parent.parent / "exports"
+    exports_dir.mkdir(parents=True, exist_ok=True)
+    stem = Path(__file__).stem
+    export_step(part, str(exports_dir / f"{stem}.step"))
+    export_stl(part, str(exports_dir / f"{stem}.stl"))
+    print(f"Exported {stem}.step and {stem}.stl to {exports_dir}")
 "@
 
-$scadPath = Join-Path $targetDir ("src\" + $Slug + ".scad")
-[System.IO.File]::WriteAllText($scadPath, $scadContent, $utf8NoBom)
+$pyPath = Join-Path $targetDir ("src\" + $Slug + ".py")
+[System.IO.File]::WriteAllText($pyPath, $pyContent, $utf8NoBom)
 
-Write-Host "Created new model at: $targetDir" -ForegroundColor Green
+Write-Host "Created new Build123d model at: $targetDir" -ForegroundColor Green
 Write-Host "  - README.md"
-Write-Host "  - src\$Slug.scad"
+Write-Host "  - src\$Slug.py"
 Write-Host "  - exports\ (.gitkeep)"
 Write-Host "  - assets\ (.gitkeep)"
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Cyan
-Write-Host "  1. Edit src\$Slug.scad"
-Write-Host "  2. Build STL & preview: .\scripts\build-scad.ps1 -ScadFile `"models\$Category\$Slug\src\$Slug.scad`""
+Write-Host "  1. Edit src\$Slug.py (or ask AI to model it via cadquery_or_build123d_execute)"
+Write-Host "  2. Export STEP & STL: .\scripts\build-model.ps1 -ScriptPath `"models\$Category\$Slug\src\$Slug.py`""
 Write-Host "  3. Add row to models\INDEX.md and update README.md"

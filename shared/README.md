@@ -4,13 +4,12 @@ Centrální znovupoužitelné konstanty a parametrické stavební bloky pro mode
 
 ## Obsah
 
-- [`openscad/x2d_constants.scad`](./openscad/x2d_constants.scad) – rozměry tiskového prostoru Bambu Lab X2D, standardní tolerance, otvory pro metrické šrouby a vložky, pomocný modul `x2d_build_volume_preview(dual)`.
-- [`openscad/primitives.scad`](./openscad/primitives.scad) – základní znovupoužitelná geometrie kompatibilní s OpenSCAD `2021.01` (`rounded_box`, `hollow_rounded_box`, `countersunk_hole`).
-- [`python/`](./python/README.md) – rezervováno pro budoucí sdílené moduly Python Code-CAD (`build123d`).
+- [`python/x2d_constants.py`](./python/x2d_constants.py) – rozměry tiskového prostoru Bambu Lab X2D, standardní tolerance, tloušťky stěn, otvory pro metrické šrouby a vložky.
+- [`python/primitives.py`](./python/primitives.py) – základní znovupoužitelné `Build123d` moduly (`rounded_tray`, `validate_x2d_bounds`).
 
-## Použití z modelu (`models/<category>/<slug>/src/<slug>.scad`)
+## Použití v modelu
 
-```openscad
-include <../../../../shared/openscad/x2d_constants.scad>;
-use <../../../../shared/openscad/primitives.scad>;
+```python
+from x2d_constants import WALL_STRUCTURAL, CLEARANCE_SNUG, M3_CLEAR
+from primitives import rounded_tray, validate_x2d_bounds
 ```

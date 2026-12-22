@@ -8,8 +8,8 @@ Před zahájením práce a pročtením celého projektu načti kontext, globáln
 
 Před generováním nebo úpravou jakéhokoliv 3D modelu v tomto repozitáři si vždy přečti:
 
-1. [AGENTS.md](./AGENTS.md) – hlavní pravidla, OpenSCAD CLI omezení na Windows a Definition of Done
+1. [AGENTS.md](./AGENTS.md) – hlavní pravidla, MCP-first `Build123d` workflow a Definition of Done
 2. [docs/PRINTER_X2D.md](./docs/PRINTER_X2D.md) – přesné limity, dual-nozzle architektura a PLA/PETG workflow pro Bambu Lab X2D + AMS 2 Pro
 3. [docs/DESIGN_GUIDELINES.md](./docs/DESIGN_GUIDELINES.md) – tolerance, otvory pro šrouby/vložky, síly stěn a DFAM zásady
 4. [docs/CATALOG_AND_STRUCTURE.md](./docs/CATALOG_AND_STRUCTURE.md) – taxonomii 7 kategorií a pojmenování
-5. [docs/CAD_WORKFLOW.md](./docs/CAD_WORKFLOW.md) – konvence OpenSCAD 2021.01, volitelný Python `build123d` a práce s Bambu Studio
+5. [docs/CAD_WORKFLOW.md](./docs/CAD_WORKFLOW.md) – `Build123d` (OpenCASCADE), `gemcad_check_step`, `gemcad_viewer_open` a práce s Bambu Studio

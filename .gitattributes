@@ -1,7 +1,6 @@
 # Text normalization
 * text=auto
 *.md text eol=lf
-*.scad text eol=lf
 *.py text eol=lf
 *.json text eol=lf
 *.step text eol=lf

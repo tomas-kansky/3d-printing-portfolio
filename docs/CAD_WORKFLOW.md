@@ -1,80 +1,67 @@
-# CAD a export workflow
+# CAD a export workflow (`Build123d` + Bambu Studio)
 
-Tento dokument popisuje celý proces od zadání modelu až po export souborů pro **Bambu Studio** a verzování na GitHubu.
+Tento dokument popisuje celý proces od zadání modelu až po kontrolu geometrie, export souborů pro **Bambu Studio** a verzování na GitHubu.
 
 ---
 
-## 1. Primární workflow: OpenSCAD `2021.01`
+## 1. Primární workflow: Python `build123d` (OpenCASCADE) + CAD & Simulation plugin
 
-Lokálně je nainstalován **OpenSCAD 2021.01** (`C:\Program Files (x86)\OpenSCAD\`).
+Modelování probíhá v plnohodnotném B-Rep strojařském jádru **OpenCASCADE (`cadquery-ocp` + `build123d`)**, které běží v izolovaném Python prostředí spravovaném pluginem **CAD and Simulation**:
 
-### ⚠️ Důležité pravidlo pro Windows CLI
-- **VŽDY** spouštěj konzolovou binárku **`openscad.com`** (nikoliv `openscad.exe`, která na Windows potlačuje chybový výstup do terminálu).
-- Při renderování PNG z příkazové řádky na Windows vždy používej příznak **`--render`** (výchozí OpenCSG `--preview` mód v OpenSCAD `2021.01` padá s chybou `0xC0000005`).
-- Soubory `.scad` ukládej v kódování **UTF-8 bez BOM** (v PowerShellu 5.1 nepoužívej `Set-Content -Encoding utf8` na `.scad` soubory).
+- **Izolované venv:** `%USERPROFILE%\.gemini\antigravity\plugin_data\cad\venv\Scripts\python.exe`
+- **Hlavní výhody:** plynulá zaoblení a zkosení (*fillets & chamfers*), přesné závity, kontrola průniků a napojení sestav, nativní export **`.step`** (čisté oblouky bez trojúhelníkové sítě) i **`.stl`** (náhled na GitHubu).
 
 ### Založení nového modelu
 ```powershell
 .\scripts\new-model.ps1 -Category tech-and-desk -Slug phone-stand -Title "Stojánek na telefon"
 ```
-Skript automaticky založí kompletní složku z `templates/model-template/` a předvyplní funkční relativní importy na sdílené knihovny `shared/openscad/`.
+Skript založí složku `models/tech-and-desk/phone-stand/` ze šablony `templates/model-template/` a připraví `src/phone-stand.py` napojený na `shared/python/`.
 
-### Kompilace do STL a generování náhledu PNG
+### MCP-First workflow (běžná práce s AI)
+1. **Generování / úprava geometrie:** `cadquery_or_build123d_execute(engine="build123d", extra_pythonpath=["...\\shared\\python"], ...)`
+   - Exportuje `.step` i `.stl` do `exports/` a vyrenderuje kontrolní náhledy (případně i řez `section_plane="quarter"`).
+2. **Automatická kontrola tisknutelnosti (DFM):** `gemcad_check_step(file_path=..., checks=["dfm"], process="fdm", nozzle_width_mm=0.4)`
+   - Ověří validitu B-Rep těles, tloušťky stěn, převisy, případné kolize a plovoucí díly.
+3. **Živá kontrola ve 3D:** `gemcad_viewer_open(path_or_demo=...)`
+   - Otevře vygenerovaný `.step` nebo `.stl` přímo v postranním panelu Antigravity (s možností řezu nebo porovnání dvou revizí přes `compare_with`).
+4. **Standardní díly (COTS):** `cots_search_and_fetch_part` / vestavěný `maker_cots` (šrouby ISO, matice, ložiska, mosazné vložky, senzory).
+
+### Samostatný export z terminálu (volitelné)
+Pokud si upravíš parametry v `src/<slug>.py` ručně, spusť:
 ```powershell
-.\scripts\build-scad.ps1 -ScadFile "models\tech-and-desk\phone-stand\src\phone-stand.scad"
+.\scripts\build-model.ps1 -ScriptPath "models\tech-and-desk\phone-stand\src\phone-stand.py"
 ```
-Skript:
-1. Najde `openscad.com`.
-2. Vyexportuje `exports/<nazev>.stl`.
-3. Vyrenderuje izometrický náhled do `assets/preview.png` (`1200×900`).
+*(Skript automaticky vyhledá izolované CAD venv a přidá `shared/python/` do `PYTHONPATH` – nikdy nespouštěj holý `python`.)*
 
-### Konvence pro psaní `.scad` kódů (OpenSCAD `2021.01`)
-1. **Parametry nahoře** s krátkými komentáři pro Customizer (`// [mm]`).
-2. **Rozlišení křivek:** `$fn = $preview ? 48 : 128;` (rychlý náhled vs hladký finální export).
-3. **Boolean přesah (`EPS`):** Vždy používej `EPS = 0.02;` z `x2d_constants.scad` při `difference()`, aby nevznikal *z-fighting* ani *non-manifold* síť.
-4. **Kontrola velikosti na X2D podložce:** Pro rychlou vizuální kontrolu lze zavolat `x2d_build_volume_preview(dual = false);` (používá modifikátor `%`, takže se nikdy nevyexportuje do STL).
-5. **Sdílené knihovny:** V modelu v `models/<category>/<slug>/src/` používej relativní cesty:
-   ```openscad
-   include <../../../../shared/openscad/x2d_constants.scad>;
-   use <../../../../shared/openscad/primitives.scad>;
+### Konvence pro psaní `Build123d` skriptů
+1. **Parametry v horní části souboru** (konstanty v `UPPER_SNAKE_CASE`, všechny rozměry v `mm`).
+2. **Sdílené konstanty a kontrola rozměrů X2D:**
+   ```python
+   from x2d_constants import BED_CHAMFER, WALL_STRUCTURAL
+   from primitives import rounded_tray, validate_x2d_bounds
    ```
-6. **Kompatibilita:** Nepoužívej syntaxi přidanou až po verzi `2021.01` (např. `manifold` backend nebo nové experimentální funkce z Nightly buildů).
+3. **Stabilní pořadí operací:** Nejprve vytvoř hlavní těleso a otvory, **`fillet` a `chamfer` aplikuj až nakonec** a vždy dodržuj poloměr menší než polovina nejkratší přilehlé hrany.
+4. **Spodní hrana na Textured PEI:** Používej `BED_CHAMFER` (`0.6 mm`, `45°`) místo spodního zaoblení.
+5. **Dual-nozzle / vícedílné modely:** Při exportu více samostatných dílů ukládej `<slug>-<part>.step` / `<slug>-<part>.stl` a volitelně společnou sestavu `<slug>.3mf`.
 
 ---
 
-## 2. Volitelný workflow: Python Code-CAD (`build123d`)
+## 2. Workflow s Bambu Studio
 
-Kdy přejít pro konkrétní model z OpenSCAD na Python **`build123d`**:
-- Potřebuješ složitá variabilní zaoblení (*fillet* / *chamfer* na zakřivených hranách).
-- Navrhuješ přesné závity, *loft*, *sweep* nebo organičtější tvary.
-- Chceš nativní **BREP `.step`** export (přesnější křivky než síťovaný `.stl`, Bambu Studio `.step` přímo importuje).
-
-Požadavek pro budoucí spuštění: na stroji je nainstalován **Python 3.11.9**. Virtuální prostředí `.venv/` je v `.gitignore`:
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install build123d
-```
-Sdílené Python pomocné moduly pak patří do `shared/python/`.
-
----
-
-## 3. Workflow s Bambu Studio
-
-1. Otevři vyexportovaný `.stl` nebo `.step` z `models/<category>/<slug>/exports/` v **Bambu Studio**.
+1. Otevři vyexportovaný **`.step`** z `models/<category>/<slug>/exports/` v **Bambu Studio** (upřednostni `.step` před `.stl` kvůli plynulosti kruhových ploch a přesnějšímu krájení).
 2. Nastav tiskárnu **Bambu Lab X2D**, podložku **Textured PEI**, filamenty z **AMS 2 Pro** a případně role trysek (včetně PLA↔PETG rozhraní z [PRINTER_X2D.md](./PRINTER_X2D.md)).
 3. Pokud model vyžaduje specifické orientace, modifikátory, pauzu pro vložení matice nebo přiřazení barev, ulož **projektový soubor** jako `exports/<model-slug>.3mf` (**ano, verzuje se v Gitu!**).
 4. **Nikdy neukládej do Gitu naslicované soubory `*.gcode` ani `*.gcode.3mf`** (jsou automaticky blokovány přes `.gitignore`).
 
 ---
 
-## 4. Verzování binárních souborů na GitHubu
+## 3. Verzování binárních souborů na GitHubu
 
 | Typ souboru | V Gitu? | Git LFS? | Důvod |
 | :--- | :--- | :--- | :--- |
-| `*.scad`, `*.py`, `*.ps1`, `*.md` | ✅ Ano | Ne | Zdrojová pravda a dokumentace |
+| `*.py`, `*.ps1`, `*.md` | ✅ Ano | Ne | Zdrojová pravda a dokumentace |
+| `*.step`, `*.stp` | ✅ Ano | Ne | Přesný B-Rep CAD formát pro Bambu Studio i další úpravy |
 | `*.stl` | ✅ Ano | **Ne** | Nativní interaktivní 3D prohlížeč přímo na GitHubu |
-| `*.step`, `*.stp` | ✅ Ano | Ne | Přesný CAD formát pro úpravy i Bambu Studio |
 | `*.3mf` (projektový soubor) | ✅ Ano | Ne | Uložené nastavení pro X2D / AMS 2 Pro |
 | `assets/*.png`, `*.jpg`, `*.webp` | ✅ Ano | Ne | Náhledy a fotky reálných výtisků |
 | `*.gcode`, `*.gcode.3mf` | ❌ Ne | — | Generovaný výstup specifický pro konkrétní tiskovou dávku |

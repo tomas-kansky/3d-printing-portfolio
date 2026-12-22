@@ -15,7 +15,7 @@ Hodnoty vyjadřují **radiální vůli na jednu stranu** (např. při mezeře `0
 | **Sliding-fit** (posuvný) | `0.20 – 0.25 mm` | `+0.40 – 0.50 mm` | Šuplíky, vodítka, snadno odnímatelné kryty |
 | **Print-in-place** (pohyblivý kloub) | `0.30 – 0.35 mm` | `+0.60 – 0.70 mm` | Panty, ozubená soukolí, klouby tištěné vcelku |
 
-> V OpenSCAD používej připravené konstanty ze `shared/openscad/x2d_constants.scad` (`CLEARANCE_PRESS`, `CLEARANCE_SNUG`, `CLEARANCE_SLIDE`, `CLEARANCE_PIP`).
+> V `Build123d` skriptech používej připravené konstanty ze `shared/python/x2d_constants.py` (`CLEARANCE_PRESS`, `CLEARANCE_SNUG`, `CLEARANCE_SLIDE`, `CLEARANCE_PIP`).
 
 ---
 

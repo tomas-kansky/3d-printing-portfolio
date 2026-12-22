@@ -2,7 +2,7 @@
 
 This repository is licensed under two separate licenses depending on file type:
 
-- **Source code, parametric scripts & tooling** (`*.scad`, `*.py`, `*.ps1`, `shared/`, `scripts/`) → **MIT License**
+- **Source code, parametric scripts & tooling** (`*.py`, `*.ps1`, `shared/`, `scripts/`) → **MIT License**
 - **3D models, meshes, print profiles & visual assets** (`*.stl`, `*.step`, `*.stp`, `*.3mf`, renders, photos) → **CC BY-NC-SA 4.0**
 
 Documentation (`*.md`) is licensed under **CC BY-NC-SA 4.0** unless noted otherwise.
