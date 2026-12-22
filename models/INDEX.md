@@ -17,4 +17,4 @@ Centrální přehled všech 3D modelů v repozitáři. Každý nově založený 
 
 | Model | Kategorie | Stav | Materiál | Trysky / AMS | CAD | Popis |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| *Zatím žádné modely — použij `scripts/new-model.ps1`* | — | — | — | — | — | — |
+| [wall-switch-cover-86](./home-and-living/wall-switch-cover-86/README.md) | `home-and-living` | `📦 Ready to Print` | PETG / PLA | Single (`0.4 mm`) | Build123d | Dvoudílná zacvakávací krycí krabička `86 × 86 × 14 mm` místo vypínače (`KU 68`, `Ø 3.5 mm`) |
