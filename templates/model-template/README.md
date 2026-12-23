@@ -26,7 +26,7 @@ Stručný popis účelu modelu, co řeší a kde se používá.
 ## Soubory
 
 - **Zdrojový kód:** [`./src/{{SLUG}}.py`](./src/{{SLUG}}.py)
-- **Exporty k tisku:** [`./exports/`](./exports/) (primárně `.step` pro Bambu Studio + `.stl` pro 3D náhled na GitHubu)
+- **Exporty k tisku:** [`./exports/`](./exports/) (primárně `.step` pro Bambu Studio, `.stl` pro 3D náhled na GitHubu a projektový `.3mf` s tiskovým profilem: `./exports/{{SLUG}}.3mf`)
 - **Náhled a fotky:** [`./assets/`](./assets/)
 
 ---

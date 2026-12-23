@@ -28,7 +28,8 @@ Jednodílná montážní destička **`80 × 80 × 3.0 mm`**, která nahrazuje p�
 ## Soubory
 
 - **Zdrojový kód:** [`./src/scene-switch-mount-80.py`](./src/scene-switch-mount-80.py)
-- **Pro Bambu Studio (preferováno):** [`./exports/scene-switch-mount-80.step`](./exports/scene-switch-mount-80.step)
+- **Projekt Bambu Studio (s nastavením tisku pro X2D):** [`./exports/scene-switch-mount-80.3mf`](./exports/scene-switch-mount-80.3mf)
+- **Pro Bambu Studio (čistý CAD):** [`./exports/scene-switch-mount-80.step`](./exports/scene-switch-mount-80.step)
 - **3D náhled na GitHubu:** [`./exports/scene-switch-mount-80.stl`](./exports/scene-switch-mount-80.stl)
 - **Náhled:** [`./assets/preview.png`](./assets/preview.png)
 

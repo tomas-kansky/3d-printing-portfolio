@@ -24,7 +24,7 @@ Před návrhem, úpravou nebo exportem jakéhokoliv 3D modelu si přečti releva
 - Pro založení nového modelu použij skript `scripts/new-model.ps1` (nebo přesnou strukturu z `templates/model-template/`):
   - `README.md` – dokumentace modelu, tiskový profil, rozměry, stav ověření
   - `src/` – zdrojové soubory (`.py` pro `Build123d`, případně externí CAD)
-  - `exports/` – finální `.step` (primárně pro Bambu Studio), `.stl` (3D náhled na GitHubu), případně projektové `.3mf`
+  - `exports/` – finální `.step` (primárně pro Bambu Studio), `.stl` (3D náhled na GitHubu) a projektový `.3mf` z Bambu Studia (`exports/<model-slug>.3mf`)
   - `assets/` – náhledový render (`preview.png`) a fotky výtisků
 - **Nikdy** neukládej volné `.stl`, `.step` nebo `.py` soubory přímo do `models/` ani do kořenů kategorií.
 
@@ -44,6 +44,8 @@ Před návrhem, úpravou nebo exportem jakéhokoliv 3D modelu si přečti releva
 
 ### 4. Verzování binárních souborů a jazyk
 - Verzuj zdrojové kódy + finální `.step`, `.stl` a projektové `.3mf` soubory (bez Git LFS pro `.stl`, aby fungoval nativní 3D prohlížeč GitHubu).
+- Uživatel standardně ukládá nakonfigurovaný projekt z Bambu Studia jako **`exports/<model-slug>.3mf`** vedle `.step` a `.stl` (bez vytváření další podsložky).
+- **Synchronizace `.3mf` při úpravě geometrie:** Pokud model už obsahuje `exports/<model-slug>.3mf` a upravuješ jeho geometrii v `Build123d` (přegenerování `.step`/`.stl`), **nikdy `.3mf` nemaž ani nepřepisuj** a na konci vždy upozorni uživatele, aby v Bambu Studiu obnovil geometrii (*Reload from disk* / *Replace with STL/STEP*) a projekt znovu uložil, ať `.3mf` nezůstane na starší revizi.
 - **Nikdy** nekomituj naslicovaný G-code (`*.gcode`, `*.gcode.3mf`).
 - Dokumentace, `README.md` a work logy piš **česky**; názvy složek, souborů, identifikátory v kódu a Conventional Commit zprávy piš **anglicky**.
 

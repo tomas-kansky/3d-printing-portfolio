@@ -50,8 +50,9 @@ Pokud si upravíš parametry v `src/<slug>.py` ručně, spusť:
 
 1. Otevři vyexportovaný **`.step`** z `models/<category>/<slug>/exports/` v **Bambu Studio** (upřednostni `.step` před `.stl` kvůli plynulosti kruhových ploch a přesnějšímu krájení).
 2. Nastav tiskárnu **Bambu Lab X2D**, podložku **Textured PEI**, filamenty z **AMS 2 Pro** a případně role trysek (včetně PLA↔PETG rozhraní z [PRINTER_X2D.md](./PRINTER_X2D.md)).
-3. Pokud model vyžaduje specifické orientace, modifikátory, pauzu pro vložení matice nebo přiřazení barev, ulož **projektový soubor** jako `exports/<model-slug>.3mf` (**ano, verzuje se v Gitu!**).
-4. **Nikdy neukládej do Gitu naslicované soubory `*.gcode` ani `*.gcode.3mf`** (jsou automaticky blokovány přes `.gitignore`).
+3. Po nastavení tisku / naslicování ulož **projektový soubor** přes `Ctrl + S` (*Save Project*) rovnou do **`exports/<model-slug>.3mf`** vedle `.step` a `.stl` (**ano, verzuje se v Gitu!** – uchová profil, orientaci, podpory i přiřazení barev).
+4. **Když později upravíš geometrii v `src/<slug>.py`:** `.3mf` soubor nemaž ani nepřepisuj. V Bambu Studiu otevři existující `exports/<model-slug>.3mf`, aktualizuj geometrii (*Reload from disk* nebo pravým tlačítkem *Replace with STL/STEP* a vyber nový `.step`) a projekt znovu ulož.
+5. **Nikdy neukládej do Gitu naslicované soubory `*.gcode` ani `*.gcode.3mf`** (jsou automaticky blokovány přes `.gitignore`).
 
 ---
 
