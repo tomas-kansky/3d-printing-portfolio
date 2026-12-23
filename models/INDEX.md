@@ -17,4 +17,4 @@ Centrální přehled všech 3D modelů v repozitáři. Každý nově založený 
 
 | Model | Kategorie | Stav | Materiál | Trysky / AMS | CAD | Popis |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [wall-switch-cover-86](./home-and-living/wall-switch-cover-86/README.md) | `home-and-living` | `📦 Ready to Print` | PETG / PLA | Single (`0.4 mm`) | Build123d | Dvoudílná zacvakávací krycí krabička `86 × 86 × 14 mm` místo vypínače (`KU 68`, `Ø 3.5 mm`) |
+| [scene-switch-mount-80](./home-and-living/scene-switch-mount-80/README.md) | `home-and-living` | `📦 Ready to Print` | PETG / PLA | Single (`0.4 mm`) | Build123d | Montážní krytka `80 × 80 × 3 mm` pod magnetický scénický vypínač (`1.8 mm` deska, 2 zapuštěné drážky `3.6 × 14 mm`) |
