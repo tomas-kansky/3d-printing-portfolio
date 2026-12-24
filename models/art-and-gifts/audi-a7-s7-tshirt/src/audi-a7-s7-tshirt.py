@@ -1,10 +1,11 @@
-"""Silueta Audi A7 / S7 na tričko — protažená (1.30x), 0.60 mm (3 vrstvy) + SVG/PNG.
+"""Silueta Audi A7 na tričko — čistá, protažená (1.20x), 0.60 mm (2 barvy) + SVG/PNG.
 
 Category: art-and-gifts
-Purpose: Sporty elongated (1.30x horizontal stretch, 240 mm wide) variant optimized
-         for light/white T-shirts:
-           - Full-depth 3-color 0.60 mm (3 layers @ 0.20 mm) STEP/STL for Bambu Lab X2D
-             (single-nozzle AMS 2 Pro, thin & bendable for iron-on / TPU / fusible web)
+Purpose: Clean, sporty elongated (1.20x horizontal stretch, 225 mm wide) Audi A7 C7
+         Sportback silhouette without underline bar or S7 badge, optimized for
+         light/white T-shirts:
+           - Full-depth 2-color 0.60 mm (3 layers @ 0.20 mm) STEP/STL for Bambu Lab X2D
+             (fits both single-nozzle 256x256 and dual-nozzle 235.5x256 plates!)
            - Pure-vector SVG (evenodd, mm units) for HTV vinyl plotters / DTF print shops
            - Exact 300 DPI transparent RGBA PNG for iron-on transfer paper / DTF
 Source: Clean anonymized monochrome stencil `src/audi-a7-stencil.png` (no license plate).
@@ -23,8 +24,8 @@ from PIL import Image
 from scipy import ndimage
 from scipy.spatial import cKDTree
 import contourpy
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
-from shapely.affinity import rotate, scale, skew, translate
+from shapely.geometry import MultiPolygon, Polygon
+from shapely.affinity import rotate, scale, translate
 from shapely.ops import unary_union
 
 from build123d import (
@@ -41,54 +42,34 @@ from build123d import (
 from primitives import validate_x2d_bounds
 
 # --- Global elongated dimensions (mm) ---
-CAR_WIDTH_MM = 240.0       # Fits single-nozzle X2D (256x256) with plenty of Y room for Prime Tower
-HORIZONTAL_STRETCH = 1.30  # Elongate car X/Y ratio 1.30x -> low-slung aggressive A7 Sportback (240 x 86.6 mm)
-TOTAL_Z = 0.60             # 3 layers @ 0.20 mm — ultra-thin full-depth 3-color flush print
+CAR_WIDTH_MM = 225.0       # True-to-life chest size; fits even dual-nozzle X2D (235.5 mm)
+HORIZONTAL_STRETCH = 1.20  # Recommended 1.20x elongation -> sleek low A7 Sportback (~225 x 87.9 mm)
+TOTAL_Z = 0.60             # 3 layers @ 0.20 mm — ultra-thin full-depth flush 2-color print
 
 # --- Stencil conditioning ---
 THRESHOLD = 160
-DILATE_RADIUS_PX = 1       # Keep crisp open spokes & grille slats (horiz. gaps expand +30% naturally)
+DILATE_RADIUS_PX = 1       # Keep crisp open spokes & grille slats
 GAUSS_SIGMA = 0.65
-SIMPLIFY_TOL_MM = 0.26
+SIMPLIFY_TOL_MM = 0.24
 MIN_HOLE_AREA_MM2 = 1.0
 
 # Scale factors relative to the original 200 mm un-stretched layout
-_SX = CAR_WIDTH_MM / 200.0            # 1.2000
-_SY = _SX / HORIZONTAL_STRETCH        # 0.9231
-
-# --- Underline bar connecting front-left and front-right tires (mm) ---
-BAR_X0 = 87.0
-BAR_X1 = 221.0
-BAR_Y0 = -2.0
-BAR_Y1 = 1.2
-BAR_RIGHT_TIE_X = 209.5
-BAR_RIGHT_TIE_Y_TOP = 8.2
-BAR_RIGHT_TIE_W = 3.6
+_SX = CAR_WIDTH_MM / 200.0            # 1.1250
+_SY = _SX / HORIZONTAL_STRETCH        # 0.9375
 
 # --- 4 crisp circular white Audi rings on solid black backing (UN-STRETCHED!) ---
-RINGS_CENTER = (164.5 * _SX, 40.3 * _SY)  # (197.40, 37.20)
-RING_R_OUT = 3.10
-RING_R_IN = 1.95           # 1.15 mm bold stroke
-RING_SPACING = 4.25
+RINGS_CENTER = (164.5 * _SX, 40.3 * _SY)  # (185.06, 37.78)
+RING_R_OUT = 2.95
+RING_R_IN = 1.85           # 1.10 mm crisp stroke
+RING_SPACING = 4.05
 RING_X_SCALE = 0.95        # Keep rings near-circular (only subtle grille perspective)
 RING_ANGLE_DEG = 1.5
-RING_BACKING_BUF = 1.05    # Solid black halo so white rings pop cleanly on a WHITE T-shirt
-
-# --- Parametric Audi S7 badge below underline bar (UN-STRETCHED, ~1.12x scale) ---
-BADGE_ORIGIN_X = 131.5
-BADGE_BASE_Y = -19.5
-RHOMBUS_W = 12.6
-RHOMBUS_H = 16.4
-RHOMBUS_SLANT = 5.2        # ~17.6° Audi Sport lean right
-BADGE_OUTLINE_GAP = 1.10
-BADGE_FRAME_PAD = 1.75
+RING_BACKING_BUF = 0.95    # Solid black halo so white rings pop cleanly on a WHITE T-shirt
 
 # --- Filament / transfer colors ---
 HEX_BLACK = "#1A1C1E"
-HEX_RED = "#D6181F"
 HEX_WHITE = "#FFFFFF"
 COLOR_BLACK = Color(0.10, 0.11, 0.12)
-COLOR_RED = Color(0.84, 0.09, 0.12)
 COLOR_WHITE = Color(0.97, 0.97, 0.97)
 
 STENCIL_PATH = Path(__file__).resolve().parent / "audi-a7-stencil.png"
@@ -163,7 +144,7 @@ def _contour_lines_to_polygon(smoothed: np.ndarray, mm_per_px_x: float, mm_per_p
 
 
 def extract_stretched_car_polygon(png_path: Path) -> Polygon:
-    """Load stencil, clean specks, thicken, bridge all islands, vectorize with 1.30x X stretch."""
+    """Load stencil, clean specks, thicken, bridge all islands, vectorize with 1.20x X stretch."""
     arr = np.array(Image.open(png_path).convert("L"))
     raw = arr < THRESHOLD
     ys, xs = np.where(raw)
@@ -213,8 +194,8 @@ def extract_stretched_car_polygon(png_path: Path) -> Polygon:
             break
         sizes = sorted([(np.sum(labeled == i), i) for i in range(1, num + 1)], reverse=True)
         main_id = sizes[0][1]
-        tree = cKDTree(np.argwhere(labeled == main_id))
         main_pts = np.argwhere(labeled == main_id)
+        tree = cKDTree(main_pts)
         for _, cid in sizes[1:]:
             c_pts = np.argwhere(labeled == cid)
             dists, idxs = tree.query(c_pts, k=1)
@@ -236,15 +217,6 @@ def extract_stretched_car_polygon(png_path: Path) -> Polygon:
     return poly
 
 
-def build_underline_and_tie() -> Polygon:
-    bar = box(BAR_X0 + 1.0, BAR_Y0 + 1.0, BAR_X1 - 1.0, BAR_Y1 - 1.0).buffer(1.0, join_style=1)
-    tie = LineString([(BAR_RIGHT_TIE_X, BAR_Y0 + 1.0), (BAR_RIGHT_TIE_X, BAR_RIGHT_TIE_Y_TOP)]).buffer(
-        BAR_RIGHT_TIE_W / 2.0, cap_style=2
-    )
-    left_tie = LineString([(99.0, BAR_Y0 + 1.0), (99.0, 2.6)]).buffer(2.6, cap_style=2)
-    return unary_union([bar, tie, left_tie]).buffer(0)
-
-
 def build_audi_rings() -> Polygon:
     """4 crisp un-stretched interlocking white Audi rings centered on the grille."""
     rings = []
@@ -258,52 +230,6 @@ def build_audi_rings() -> Polygon:
     u = rotate(u, angle=RING_ANGLE_DEG, origin=(0, 0))
     u = translate(u, xoff=RINGS_CENTER[0], yoff=RINGS_CENTER[1])
     return u.buffer(0)
-
-
-def build_s7_badge() -> tuple[Polygon, Polygon, Polygon]:
-    """Un-stretched Audi S7 badge (~1.12x scale) fused solidly below underline bar."""
-    ox, oy = BADGE_ORIGIN_X, BADGE_BASE_Y
-    sc = 1.12
-
-    red_rhombus = Polygon([
-        (ox, oy),
-        (ox + RHOMBUS_W, oy),
-        (ox + RHOMBUS_W + RHOMBUS_SLANT, oy + RHOMBUS_H),
-        (ox + RHOMBUS_SLANT, oy + RHOMBUS_H),
-    ])
-
-    s_line = LineString([
-        (13.0 * sc, 8.2 * sc),
-        (3.8 * sc, 8.2 * sc),
-        (2.4 * sc, 5.4 * sc),
-        (12.0 * sc, 5.0 * sc),
-        (10.6 * sc, 1.8 * sc),
-        (0.8 * sc, 1.8 * sc),
-    ])
-    s_raw = s_line.buffer(1.36, join_style=1, cap_style=2)
-    s_raw = skew(s_raw, xs=14.0, ys=0.0, origin=(6.5 * sc, 5.0 * sc))
-    white_s = translate(s_raw, xoff=ox + 9.8, yoff=oy + 2.6)
-
-    seven_line = LineString([
-        (0.4 * sc, 8.2 * sc),
-        (11.4 * sc, 8.2 * sc),
-        (3.6 * sc, 1.8 * sc),
-    ])
-    seven_raw = seven_line.buffer(1.36, join_style=1, cap_style=2)
-    seven_raw = skew(seven_raw, xs=10.0, ys=0.0, origin=(6.0 * sc, 5.0 * sc))
-    white_7 = translate(seven_raw, xoff=ox + 27.6, yoff=oy + 2.6)
-
-    white_s7 = unary_union([white_s, white_7]).buffer(0)
-
-    emblem_union = unary_union([red_rhombus, white_s7])
-    frame = emblem_union.buffer(BADGE_FRAME_PAD, join_style=1)
-
-    conn_left = box(ox + RHOMBUS_SLANT - 1.2, oy + RHOMBUS_H - 1.2, ox + RHOMBUS_SLANT + RHOMBUS_W + 1.2, BAR_Y0 + 1.5)
-    conn_right = box(ox + 26.8, oy + 10.2, ox + 40.8, BAR_Y0 + 1.5)
-    badge_black = unary_union([frame, conn_left, conn_right]).buffer(0)
-
-    red_cut = red_rhombus.difference(white_s.buffer(BADGE_OUTLINE_GAP)).buffer(0)
-    return badge_black, red_cut, white_s7
 
 
 def _poly_to_faces(geom) -> list[Face]:
@@ -349,22 +275,18 @@ def _extrude_shapely(geom, z_start: float, height: float, label: str, color: Col
 
 def build_2d_layers():
     car_poly = extract_stretched_car_polygon(STENCIL_PATH)
-    bar_poly = build_underline_and_tie()
     white_rings = build_audi_rings()
-    badge_black, red_2d, white_s7 = build_s7_badge()
 
-    # Solid black backing behind white rings so they stay vivid on a white T-shirt
+    # Solid black capsule behind the 4 white rings so they pop cleanly on a white T-shirt
     rings_backing = white_rings.buffer(RING_BACKING_BUF, join_style=1)
-    # Fill any tiny gaps inside the 4 rings' backing so it reads as one clean dark capsule
-    rings_capsule = white_rings.convex_hull.intersection(rings_backing.convex_hull).buffer(0.4)
+    rings_capsule = white_rings.convex_hull.intersection(rings_backing.convex_hull).buffer(0.35)
 
-    black_full = unary_union([car_poly, bar_poly, badge_black, rings_backing, rings_capsule]).buffer(0)
+    black_full = unary_union([car_poly, rings_backing, rings_capsule]).buffer(0)
     assert isinstance(black_full, Polygon), f"Expected 1 connected black polygon, got {type(black_full)}"
 
-    white_2d = unary_union([white_rings, white_s7]).buffer(0)
-    # Full-depth flush separation (Z = 0.00..0.60 mm) — zero overlap between any 2 colors!
-    black_2d = black_full.difference(red_2d.buffer(0.01)).difference(white_2d.buffer(0.01)).buffer(0)
-    return black_2d, red_2d, white_2d, black_full
+    # Full-depth flush separation (Z = 0.00..0.60 mm) — zero overlap between black and white!
+    black_2d = black_full.difference(white_rings.buffer(0.01)).buffer(0)
+    return black_2d, white_rings, black_full
 
 
 def _geom_to_svg_path(geom, minx: float, maxy: float) -> str:
@@ -379,7 +301,7 @@ def _geom_to_svg_path(geom, minx: float, maxy: float) -> str:
     return " ".join(cmds)
 
 
-def export_svg(black_2d, red_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
+def export_svg(black_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
     """Export pure-vector SVG with real mm dimensions & transparent background."""
     minx, miny, maxx, maxy = bounds
     w_mm = maxx - minx
@@ -390,9 +312,6 @@ def export_svg(black_2d, red_2d, white_2d, bounds: tuple[float, float, float, fl
      viewBox="0 0 {w_mm:.2f} {h_mm:.2f}">
   <g id="body_black">
     <path fill="{HEX_BLACK}" fill-rule="evenodd" d="{_geom_to_svg_path(black_2d, minx, maxy)}"/>
-  </g>
-  <g id="accent_red">
-    <path fill="{HEX_RED}" fill-rule="evenodd" d="{_geom_to_svg_path(red_2d, minx, maxy)}"/>
   </g>
   <g id="accent_white">
     <path fill="{HEX_WHITE}" fill-rule="evenodd" d="{_geom_to_svg_path(white_2d, minx, maxy)}"/>
@@ -420,7 +339,7 @@ def _plot_geom(ax, geom, facecolor: str) -> None:
         ax.add_patch(PathPatch(MplPath(verts, codes), facecolor=facecolor, edgecolor="none", antialiased=True))
 
 
-def export_300dpi_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
+def export_300dpi_png(black_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
     """Export exact physical-size 300 DPI transparent RGBA PNG for DTF / transfer paper."""
     import matplotlib
     matplotlib.use("Agg")
@@ -438,13 +357,12 @@ def export_300dpi_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, fl
     fig.patch.set_alpha(0.0)
     ax.set_facecolor("none")
     _plot_geom(ax, black_2d, HEX_BLACK)
-    _plot_geom(ax, red_2d, HEX_RED)
     _plot_geom(ax, white_2d, HEX_WHITE)
     fig.savefig(out_path, dpi=300, transparent=True, facecolor="none")
     plt.close(fig)
 
 
-def save_preview_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
+def save_preview_png(black_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
     """Save clean white-shirt mockup preview with mm axes & physical dimensions."""
     import matplotlib
     matplotlib.use("Agg")
@@ -454,11 +372,10 @@ def save_preview_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, flo
     pad = 8.0
     w_mm = maxx - minx
     h_mm = maxy - miny
-    fig, ax = plt.subplots(figsize=(12, 5.9), dpi=170)
+    fig, ax = plt.subplots(figsize=(12, 5.4), dpi=170)
     fig.patch.set_facecolor("#F7F8FA")
     ax.set_facecolor("#FFFFFF")
     _plot_geom(ax, black_2d, HEX_BLACK)
-    _plot_geom(ax, red_2d, HEX_RED)
     _plot_geom(ax, white_2d, HEX_WHITE)
     ax.set_xlim(minx - pad, maxx + pad)
     ax.set_ylim(miny - pad, maxy + pad)
@@ -467,7 +384,7 @@ def save_preview_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, flo
     ax.set_xlabel("X (mm)")
     ax.set_ylabel("Y (mm)")
     ax.set_title(
-        f"Audi A7 / S7 — Protažená (1.30×) na bílé tričko ({w_mm:.1f} × {h_mm:.1f} × {TOTAL_Z:.2f} mm · 3 vrstvy)",
+        f"Audi A7 — Čistá silueta (1.20×) na bílé tričko ({w_mm:.1f} × {h_mm:.1f} × {TOTAL_Z:.2f} mm · 3 vrstvy)",
         fontsize=11.5,
         fontweight="bold",
         color="#1A1C1E",
@@ -479,52 +396,45 @@ def save_preview_png(black_2d, red_2d, white_2d, bounds: tuple[float, float, flo
     plt.close(fig)
 
 
-def build_parts(layers=None) -> tuple[Compound, Compound, Compound, Compound]:
-    black_2d, red_2d, white_2d, _ = layers if layers is not None else build_2d_layers()
+def build_parts(layers=None) -> tuple[Compound, Compound, Compound]:
+    black_2d, white_2d, _ = layers if layers is not None else build_2d_layers()
     black_comp = _extrude_shapely(black_2d, 0.0, TOTAL_Z, label="body_black", color=COLOR_BLACK)
-    red_comp = _extrude_shapely(red_2d, 0.0, TOTAL_Z, label="accent_red", color=COLOR_RED)
     white_comp = _extrude_shapely(white_2d, 0.0, TOTAL_Z, label="accent_white", color=COLOR_WHITE)
 
     b_asm = Compound(label="body_black", children=[Solid(s.wrapped) for s in black_comp.solids()])
     b_asm.color = COLOR_BLACK
-    r_asm = Compound(label="accent_red", children=[Solid(s.wrapped) for s in red_comp.solids()])
-    r_asm.color = COLOR_RED
     w_asm = Compound(label="accent_white", children=[Solid(s.wrapped) for s in white_comp.solids()])
     w_asm.color = COLOR_WHITE
 
-    asm = Compound(label="audi-a7-s7-tshirt", children=[b_asm, r_asm, w_asm])
-    validate_x2d_bounds(asm, dual=False)  # 240 mm fits single-nozzle X2D (256x256 mm)
-    return asm, black_comp, red_comp, white_comp
+    asm = Compound(label="audi-a7-tshirt", children=[b_asm, w_asm])
+    validate_x2d_bounds(asm, dual=True)  # 225 mm fits even dual-nozzle X2D (235.5x256 mm)
+    return asm, black_comp, white_comp
 
 
 _layers = build_2d_layers()
-_bounds = _layers[3].bounds
-save_preview_png(_layers[0], _layers[1], _layers[2], _bounds, PREVIEW_PNG)
-part, _black_c, _red_c, _white_c = build_parts(_layers)
+_bounds = _layers[2].bounds
+save_preview_png(_layers[0], _layers[1], _bounds, PREVIEW_PNG)
+part, _black_c, _white_c = build_parts(_layers)
 
 if __name__ == "__main__" and Path(sys.argv[0]).resolve() == Path(__file__).resolve():
     exports_dir = Path(__file__).resolve().parent.parent / "exports"
     exports_dir.mkdir(parents=True, exist_ok=True)
     slug = "audi-a7-s7-tshirt"
 
-    b2d, r2d, w2d, _ = _layers
-    print(
-        f"2D overlaps (mm2): b&r={b2d.intersection(r2d).area:.6f}, "
-        f"b&w={b2d.intersection(w2d).area:.6f}, r&w={r2d.intersection(w2d).area:.6f}"
-    )
+    b2d, w2d, _ = _layers
+    print(f"2D overlap (mm2): b&w={b2d.intersection(w2d).area:.6f}")
 
     # Export vector SVG + 300 DPI transparent PNG for real garment transfer / DTF
-    export_svg(b2d, r2d, w2d, _bounds, exports_dir / f"{slug}.svg")
-    export_300dpi_png(b2d, r2d, w2d, _bounds, exports_dir / f"{slug}-300dpi.png")
+    export_svg(b2d, w2d, _bounds, exports_dir / f"{slug}.svg")
+    export_300dpi_png(b2d, w2d, _bounds, exports_dir / f"{slug}-300dpi.png")
 
     # Export fresh unparented 3D solids for reliable build123d 0.12.0 STEP output
-    asm_f, black_f, red_f, white_f = build_parts(_layers)
+    asm_f, black_f, white_f = build_parts(_layers)
     export_step(asm_f, str(exports_dir / f"{slug}.step"))
     export_stl(asm_f, str(exports_dir / f"{slug}.stl"))
     export_stl(black_f, str(exports_dir / f"{slug}-black.stl"))
-    export_stl(red_f, str(exports_dir / f"{slug}-red.stl"))
     export_stl(white_f, str(exports_dir / f"{slug}-white.stl"))
 
     bb = asm_f.bounding_box().size
     print(f"Exported {slug} STEP/STL/SVG/300dpi-PNG ({bb.X:.2f} x {bb.Y:.2f} x {bb.Z:.2f} mm)")
-    print(f"Solids: black={len(black_f.solids())}, red={len(red_f.solids())}, white={len(white_f.solids())}")
+    print(f"Solids: black={len(black_f.solids())}, white={len(white_f.solids())}")
