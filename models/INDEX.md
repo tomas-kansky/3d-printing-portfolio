@@ -18,3 +18,4 @@ Centrální přehled všech 3D modelů v repozitáři. Každý nově založený 
 | Model | Kategorie | Stav | Materiál | Trysky / AMS | CAD | Popis |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [scene-switch-mount-80](./home-and-living/scene-switch-mount-80/README.md) | `home-and-living` | `📦 Ready to Print` | PETG / PLA | Single (`0.4 mm`) | Build123d | Montážní krytka `80 × 80 × 3 mm` pod magnetický scénický vypínač (`1.8 mm` deska, 2 zapuštěné drážky `3.6 × 14 mm`) |
+| [audi-a7-s7-silhouette](./art-and-gifts/audi-a7-s7-silhouette/README.md) | `art-and-gifts` | `📦 Ready to Print` | PLA (černá / červená / bílá) | AMS 2 Pro (3 barvy) | Build123d | Nástěnná silueta Audi A7 C7 / S7 (`200 × 113 × 3.0 mm`), čistá maska se 4 kruhy bez SPZ a logem `S7` |
