@@ -103,18 +103,25 @@ def build_model():
         corner_r=CORNER_R,
         bed_chamfer=CHAMFER_BOTTOM,
     )
-    validate_x2d_bounds(model, dual=DUAL_NOZZLE)
-    return model
+    # Unwrap single solid so build123d 0.12.0 export_step writes full geometry
+    solids = model.solids()
+    result = solids[0] if len(solids) == 1 else model
+    result.label = Path(__file__).stem
+    validate_x2d_bounds(result, dual=DUAL_NOZZLE)
+    return result
 
 
 part = build_model()
 
-if __name__ == "__main__":
+# Guard prevents MCP exec() from overwriting exports/ during inspection
+if __name__ == "__main__" and Path(sys.argv[0]).resolve() == Path(__file__).resolve():
     exports_dir = Path(__file__).resolve().parent.parent / "exports"
     exports_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(__file__).stem
-    export_step(part, str(exports_dir / f"{stem}.step"))
-    export_stl(part, str(exports_dir / f"{stem}.stl"))
+    # Call fresh constructor so shape.parent is None for XCAF export_step
+    fresh_part = build_model()
+    export_step(fresh_part, str(exports_dir / f"{stem}.step"))
+    export_stl(fresh_part, str(exports_dir / f"{stem}.stl"))
     print(f"Exported {stem}.step and {stem}.stl to {exports_dir}")
 "@
 

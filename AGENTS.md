@@ -13,6 +13,8 @@ Před návrhem, úpravou nebo exportem jakéhokoliv 3D modelu si přečti releva
 - [Profil tiskárny Bambu Lab X2D + AMS 2 Pro (`docs/PRINTER_X2D.md`)](./docs/PRINTER_X2D.md)
 - [Konstrukční pravidla a tolerance (`docs/DESIGN_GUIDELINES.md`)](./docs/DESIGN_GUIDELINES.md)
 - [CAD a export workflow (`docs/CAD_WORKFLOW.md`)](./docs/CAD_WORKFLOW.md)
+- [AI modely, zkušenosti a postupy (`docs/AI_MODELS_AND_LESSONS.md`)](./docs/AI_MODELS_AND_LESSONS.md)
+- [Workspace skill `x2d-cad-modeling` (`.agents/skills/x2d-cad-modeling/SKILL.md`)](./.agents/skills/x2d-cad-modeling/SKILL.md) – **povinný postup krok za krokem** při tvorbě nebo úpravě libovolného 3D modelu (doporučeno načíst hned na začátku, obzvlášť u rychlých/menších modelů typu `Helium` / `Hydrogen`).
 
 ---
 

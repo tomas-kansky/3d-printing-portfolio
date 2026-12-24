@@ -13,3 +13,5 @@ Před generováním nebo úpravou jakéhokoliv 3D modelu v tomto repozitáři si
 3. [docs/DESIGN_GUIDELINES.md](./docs/DESIGN_GUIDELINES.md) – tolerance, otvory pro šrouby/vložky, síly stěn a DFAM zásady
 4. [docs/CATALOG_AND_STRUCTURE.md](./docs/CATALOG_AND_STRUCTURE.md) – taxonomii 7 kategorií a pojmenování
 5. [docs/CAD_WORKFLOW.md](./docs/CAD_WORKFLOW.md) – `Build123d` (OpenCASCADE), `gemcad_check_step`, `gemcad_viewer_open` a práce s Bambu Studio
+6. [docs/AI_MODELS_AND_LESSONS.md](./docs/AI_MODELS_AND_LESSONS.md) – přehled dosavadních poznatků a doporučených AI modelů
+7. [.agents/skills/x2d-cad-modeling/SKILL.md](./.agents/skills/x2d-cad-modeling/SKILL.md) – povinný runbook krok za krokem (včetně `references/build123d-patterns.md` s ověřenými recepty)

@@ -41,6 +41,7 @@ Kompletní přehled všech hotových i rozpracovaných modelů vede centrální 
 
 ```text
 3d-printing-portfolio/
+├── .agents/skills/       # Workspace skill x2d-cad-modeling (runbook pro AI agenty)
 ├── docs/                 # Znalostní báze (X2D, DFAM pravidla, taxonomie, CAD workflow)
 ├── models/               # Katalogizované 3D modely rozdělené do 7 kategorií
 │   ├── INDEX.md          # Centrální přehledová tabulka všech modelů
@@ -78,6 +79,8 @@ Kompletní přehled všech hotových i rozpracovaných modelů vede centrální 
 - [Konstrukční pravidla a tolerance (`docs/DESIGN_GUIDELINES.md`)](./docs/DESIGN_GUIDELINES.md)
 - [Kategorizace a škálování repa (`docs/CATALOG_AND_STRUCTURE.md`)](./docs/CATALOG_AND_STRUCTURE.md)
 - [Build123d a Bambu Studio workflow (`docs/CAD_WORKFLOW.md`)](./docs/CAD_WORKFLOW.md)
+- [AI modely, zkušenosti a postupy (`docs/AI_MODELS_AND_LESSONS.md`)](./docs/AI_MODELS_AND_LESSONS.md)
+- [Workspace skill `x2d-cad-modeling` (`.agents/skills/x2d-cad-modeling/SKILL.md`)](./.agents/skills/x2d-cad-modeling/SKILL.md)
 
 ---
 
