@@ -49,6 +49,7 @@
 - **Záloha po barvách:** [`black.stl`](./exports/audi-a7-s7-tshirt-black.stl) · [`white.stl`](./exports/audi-a7-s7-tshirt-white.stl)
 - **Vektor pro plotr / DTF / tiskárnu:** [`./exports/audi-a7-s7-tshirt.svg`](./exports/audi-a7-s7-tshirt.svg) (`35 KB`, rozměry v `mm`, průhledné pozadí)
 - **Rastr pro nažehlovací papír / DTF (`300 DPI`):** [`./exports/audi-a7-s7-tshirt-300dpi.png`](./exports/audi-a7-s7-tshirt-300dpi.png) (`2657 × 1038 px` RGBA)
+- **Čistý obrázek modelu na bílém pozadí (`300 DPI` JPG):** [`./exports/audi-a7-s7-tshirt.jpg`](./exports/audi-a7-s7-tshirt.jpg) (`2777 × 1158 px`, bez os a popisků)
 - **Náhled na bílém podkladu:** [`./assets/preview.png`](./assets/preview.png)
 
 ---

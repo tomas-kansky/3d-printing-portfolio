@@ -362,6 +362,15 @@ def export_300dpi_png(black_2d, white_2d, bounds: tuple[float, float, float, flo
     plt.close(fig)
 
 
+def export_jpg(png_path: Path, out_path: Path, margin_px: int = 60) -> None:
+    """Composite the exact 300 DPI transparent PNG onto a clean white background as high-quality JPG."""
+    rgba = Image.open(png_path).convert("RGBA")
+    w, h = rgba.size
+    canvas = Image.new("RGB", (w + 2 * margin_px, h + 2 * margin_px), (255, 255, 255))
+    canvas.paste(rgba, (margin_px, margin_px), mask=rgba.split()[3])
+    canvas.save(out_path, format="JPEG", quality=95, subsampling=0, dpi=(300, 300))
+
+
 def save_preview_png(black_2d, white_2d, bounds: tuple[float, float, float, float], out_path: Path) -> None:
     """Save clean white-shirt mockup preview with mm axes & physical dimensions."""
     import matplotlib
@@ -424,9 +433,11 @@ if __name__ == "__main__" and Path(sys.argv[0]).resolve() == Path(__file__).reso
     b2d, w2d, _ = _layers
     print(f"2D overlap (mm2): b&w={b2d.intersection(w2d).area:.6f}")
 
-    # Export vector SVG + 300 DPI transparent PNG for real garment transfer / DTF
+    # Export vector SVG + 300 DPI transparent PNG + clean white-background JPG
     export_svg(b2d, w2d, _bounds, exports_dir / f"{slug}.svg")
-    export_300dpi_png(b2d, w2d, _bounds, exports_dir / f"{slug}-300dpi.png")
+    png_300_path = exports_dir / f"{slug}-300dpi.png"
+    export_300dpi_png(b2d, w2d, _bounds, png_300_path)
+    export_jpg(png_300_path, exports_dir / f"{slug}.jpg")
 
     # Export fresh unparented 3D solids for reliable build123d 0.12.0 STEP output
     asm_f, black_f, white_f = build_parts(_layers)
